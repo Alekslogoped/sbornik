@@ -250,3 +250,6 @@
 .titlepage.ch1 .subtitle{top:calc(111 * var(--u))}
 .titlepage .read{top:calc(123.1 * var(--u));white-space:nowrap;line-height:1.26;box-shadow:0 .4em .8em #80511a19,inset 0 0 0 1px #5b3b1411}
 .titlepage:is(.ch0,.ch3) .read{top:calc(120.3 * var(--u))}
+
+/* Отдельный рисунок для сцены с тремя яблоками. */
+.art.wind .paint{background:url(art/tumble.webp) center/cover no-repeat}
