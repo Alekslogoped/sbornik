@@ -8,7 +8,7 @@
 #tools button:disabled{opacity:.5}
 #tools button:not(.arrow){color:#173f56}
 #tools svg{display:block}
-@media(max-width:630px){
+@media(max-width:745px){
  #tools{gap:6px}
  #tools button{height:44px;padding-inline:12px;font-size:14px}
  #tools .arrow,#tools #full,#tools #home{width:44px;height:44px;padding:0}
@@ -185,4 +185,29 @@
  .people .group{margin-top:calc(5 * var(--u));margin-bottom:calc(3 * var(--u))}
  .chapterLink .tocLabel strong{font-size:calc(4.6 * var(--u))}
  .chapterLink .tocLabel span{font-size:calc(4.1 * var(--u))}
+}
+
+/* За пределами листов. На узких экранах сохраняем обе ветви. */
+#reader{position:relative;background:#e0eef8}
+.winterSky{position:absolute;inset:0;pointer-events:none;z-index:-2;background:url(art/winter-sky.webp) center/100% 100% no-repeat}
+@media (max-aspect-ratio: 11/10){
+ .winterSky{background:linear-gradient(#daebfb,#edf6fe)}
+ .winterSky:before,.winterSky:after{content:"";position:absolute;inset:0;background:url(art/winter-sky.webp) left center/125vh 100% no-repeat;mask-image:linear-gradient(to right,black 20%,transparent 65%);-webkit-mask-image:linear-gradient(to right,black 20%,transparent 65%)}
+ .winterSky:after{background-position:right center;mask-image:linear-gradient(to left,black 20%,transparent 65%);-webkit-mask-image:linear-gradient(to left,black 20%,transparent 65%)}
+}
+#master .cross,#master.muted .waves{display:none}
+#master.muted .cross{display:block}
+#tools #master.muted{background:#e7eef1;color:#425b6b}
+@media(max-width:745px){
+ #tools #master{width:44px;height:44px;padding:0}
+ #tools #master span{display:none}
+}
+@media(max-width:399px),(max-height:460px) and (max-width:490px){
+ #tools #contents{width:44px;height:44px;padding:0}
+ #tools #contents span{display:none}
+ #tools #contents svg{display:block}
+ #tools{gap:clamp(3px,1.45vw,6px)}
+}
+@media(max-width:305px){
+ #tools button,#tools button.arrow,#tools #master,#tools #home,#tools #contents,#tools #full{width:calc((100vw - 40px)/6);padding:0}
 }

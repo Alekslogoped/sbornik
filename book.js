@@ -129,7 +129,7 @@ function exercise(e,s){
     if(![2,3,7].includes(s))after(s===5?3600:2000,()=>{if(!used.has(i))b.classList.add('hint')});
   });
 }
-function pageSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),n=c.currentTime;const len=.13,buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);const src=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+len);src.buffer=buf;src.connect(f);f.connect(g);g.connect(c.destination);src.onended=()=>c.close();src.start()}catch(e){}}
+
 // Состав сборника. Нумерация вычисляется после загрузки шрифтов.
 const chapters=[
  {by:'Ирина Веснина',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
@@ -145,7 +145,50 @@ const books=[
 ];
 const indexButton=$('contents'), forest=$('forest');
 forest.volume=.13;
-let listing=[],tocAt,ambience=false,rustle=true;
+let listing=[],tocAt,ambience=false;
+const master=$('master'), music=$('music'), paperTurn=$('paperTurn');
+let muted=false, started=false;
+try{muted=localStorage.getItem('sbornik.mute')==='1'}catch{}
+function playMusic(){
+ if(muted||document.hidden||!started||!music.paused)return;
+ music.play().catch(()=>{ /* Следующее действие читателя повторит запуск. */ });
+}
+function pageSound(){
+ started=true;
+ if(muted||document.hidden)return;
+ paperTurn.currentTime=0;
+ paperTurn.play().catch(()=>{});
+ playMusic();
+}
+function stopTracks(){
+ music.pause();
+ paperTurn.pause();
+ paperTurn.currentTime=0;
+ forest.pause();
+}
+function syncMaster(){
+ master.classList.toggle('muted',muted);
+ master.title=muted?'Включить звук':'Выключить звук';
+ master.setAttribute('aria-label',master.title);
+ for(const a of [music,paperTurn,forest])a.muted=muted;
+ updateSound();
+}
+master.onclick=()=>{
+ muted=!muted;
+ try{localStorage.setItem('sbornik.mute',muted?'1':'0')}catch{}
+ if(muted){stopTracks();pauseForest()}
+ syncMaster();
+ if(!muted){started=true;playMusic()}
+};
+function resumeTracks(){
+ if(document.hidden||muted)return;
+ playMusic();
+ if(ambience&&forest.paused)forest.play().catch(()=>{ambience=false;updateSound()});
+}
+document.addEventListener('visibilitychange',()=>document.hidden?stopTracks():resumeTracks());
+window.addEventListener('pagehide',stopTracks);
+window.addEventListener('pageshow',resumeTracks);
+syncMaster();
 function button(parent,cls,name,action){
  const b=node('button',cls,parent);b.type='button';b.textContent=name;
  b.onclick=ev=>{if(!turning)action(ev,b)};
@@ -408,22 +451,21 @@ function board(e){
 }
 function updateSound(){
  for(const b of volume.querySelectorAll('.sound')){
-  const birds=b.dataset.track==='birds';
-  const on=birds?ambience:rustle;
-  b.setAttribute('aria-pressed',String(on));
-  b.textContent=(birds?'Звуки леса':'Шорох страниц')+(on?' · вкл.':' · выкл.');
+  b.disabled=muted;
+  b.setAttribute('aria-pressed',String(ambience&&!muted));
+  b.textContent='Звуки леса'+(ambience&&!muted?' · вкл.':' · выкл.');
+  b.title=muted?'Сначала включите звук на панели под книгой':'Звуки леса';
  }
 }
-function soundButton(e,c){
- const b=button(e,'sound','',async()=>{
-  if(c===1){
-   if(ambience){forest.pause();ambience=false}
-   else try{await forest.play();ambience=!forest.paused}catch{status.textContent='Не удалось воспроизвести запись'}
-  }else if(c===2){rustle=!rustle;if(rustle)pageSound()}
+function soundButton(e){
+ const b=button(e,'sound','Звуки леса',async()=>{
+  if(muted)return;
+  if(!forest.paused){forest.pause();ambience=false}
+  else try{await forest.play();ambience=!forest.paused&&!muted}
+  catch(err){if(err.name!=='AbortError')status.textContent='Не удалось воспроизвести запись'}
   updateSound();
  });
- b.dataset.track=c===1?'birds':'paper';
- b.textContent=(c===1?'Звуки леса':'Шорох страниц')+((c===1?ambience:rustle)?' · вкл.':' · выкл.');
+ b.dataset.track='birds';
 }
 function pauseForest(){
  forest.pause();if(forest.readyState)forest.currentTime=0;ambience=false;
@@ -486,9 +528,7 @@ function draw(d){
  if(['reading','visual'].includes(d.kind)){
   const f=node('span','folioNo',e);
   f.textContent=d.n;f.setAttribute('aria-hidden','true');
-  if((d.c===1||d.c===2)&&(d.kind==='visual'||single)){
-    if(d.kind!=='reading'||d.c===2)soundButton(e,d.c);
-  }
+  if(d.c===1&&d.kind==='visual')soundButton(e);
  }
  return e;
 }
@@ -551,7 +591,7 @@ function jump(dest){
  const current=stops[pos][0],target=stops[dest][0];
  const dir=dest>pos?1:-1;
  if(target.c!==1)pauseForest();
- if(rustle&&current.c===2)pageSound();
+ pageSound();
   turning=true;stopEffects();
   volume.classList.add('turning');
   volume.inert=true;
@@ -598,7 +638,7 @@ function jump(dest){
 prev.onclick=()=>move(-1);next.onclick=()=>move(1);
 $('home').onclick=()=>{
   if(!ready||turning)return;
-  stopEffects();pauseForest();rustle=true;resetGame();pos=0;render();
+  stopEffects();started=false;stopTracks();music.currentTime=0;pauseForest();resetGame();pos=0;render();
 };
 window.addEventListener('keydown',ev=>{
   if(ev.altKey||ev.metaKey||ev.ctrlKey||!['ArrowRight','ArrowLeft'].includes(ev.key))return;
