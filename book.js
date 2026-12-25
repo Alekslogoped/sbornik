@@ -134,7 +134,7 @@ function exercise(e,s){
 const chapters=[
  {portrait:1,by:'Ирина Веснина',vk:'https://vk.ru/kubikikirov',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
  {portrait:3,by:'Наталья Сабаева',vk:'https://vk.ru/yalogopedsab',title:'Умные приключения кролика Чика',subtitle:'Чик и пропавшие волшебные звуки',cover:'chik/cover-full.webp',hue:'#486632'},
- {portrait:2,by:'Ирина Тишко',vk:'https://vk.ru/id73006528',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
+ {portrait:2,by:'Ирина Тишко',vk:'https://vk.ru/logoir229437749',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
  {portrait:4,by:'Александра Мирнова',vk:'https://vk.ru/alekslogoped',title:'Как ёжик ёлку украшал',cover:'art/morning.webp',hue:'#9e3627'}
 ];
 const books=[
