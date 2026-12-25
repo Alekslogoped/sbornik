@@ -132,10 +132,10 @@ function exercise(e,s){
 
 // Состав сборника. Нумерация вычисляется после загрузки шрифтов.
 const chapters=[
- {portrait:1,by:'Ирина Веснина',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
- {portrait:3,by:'Наталья Сабаева',title:'Умные приключения кролика Чика',subtitle:'Чик и пропавшие волшебные звуки',cover:'chik/cover-full.webp',hue:'#486632'},
- {portrait:2,by:'Ирина Тишко',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
- {portrait:4,by:'Александра Мирнова',title:'Как ёжик ёлку украшал',cover:'art/morning.webp',hue:'#9e3627'}
+ {portrait:1,by:'Ирина Веснина',vk:'https://vk.ru/kubikikirov',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
+ {portrait:3,by:'Наталья Сабаева',vk:'https://vk.ru/yalogopedsab',title:'Умные приключения кролика Чика',subtitle:'Чик и пропавшие волшебные звуки',cover:'chik/cover-full.webp',hue:'#486632'},
+ {portrait:2,by:'Ирина Тишко',vk:'https://vk.ru/id73006528',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
+ {portrait:4,by:'Александра Мирнова',vk:'https://vk.ru/alekslogoped',title:'Как ёжик ёлку украшал',cover:'art/morning.webp',hue:'#9e3627'}
 ];
 const books=[
  sources.tim.map((s,i)=>({name:s.title,p:s.paragraphs,img:s.img.replace('images/','tim/'),qs:sources.qs[i]})),
@@ -213,7 +213,12 @@ function people(e){
  const groupOrder=[...chapters].sort((a,b)=>a.portrait-b.portrait);
  const names=node('div','names',e);
  for(const ch of groupOrder){
-  const n=node('div','',names);
+  const n=node('a','authorLink',names);
+  n.href=ch.vk;
+  n.target='_blank';
+  n.rel='noopener noreferrer';
+  n.title=ch.by+' во ВКонтакте (откроется в новой вкладке)';
+  n.setAttribute('aria-label',n.title);
   const [a,b]=ch.by.split(' ');
   node('span','',n).textContent=a;
   node('strong','',n).textContent=b;

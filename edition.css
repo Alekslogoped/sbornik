@@ -42,8 +42,13 @@
 .people>.sprig,.contents>.sprig,.titlepage>.sprig,.goodbye>.sprig{width:30%;height:calc(var(--u)*5);margin:0 auto calc(var(--u)*3.3)}
 
 .names{display:grid;grid-template-columns:.94fr .88fr 1.04fr 1.14fr;width:94%;font-size:calc(3.9 * var(--u));line-height:1.26}
-.names div{padding:0 1%;color:#213c50}
-.names div+div{border-left:1px solid #d6b77e77}
+.names a{display:block;padding:0 1%;color:#213c50;text-decoration:none;touch-action:manipulation}
+.names a strong{text-decoration:underline;text-decoration-color:#c99e59;text-underline-offset:.18em;text-decoration-thickness:.055em}
+.names a:is(:hover,:focus-visible,:active){color:#11675e}
+.names a:is(:hover,:focus-visible,:active) strong{text-decoration-color:currentColor}
+.names a:focus-visible{outline:2px solid #a9752e;outline-offset:2px;z-index:1}
+@media(min-height:461px){.names a:before{content:"";position:absolute;inset:-.55em 0;cursor:pointer}.names a{position:relative}}
+.names a+a{border-left:1px solid #d6b77e77}
 .names span,.names strong{display:block}
 .starline{display:flex;align-items:center;justify-content:center;color:#b58231;font-size:calc(4.8 * var(--u));margin:auto 0;width:54%;gap:6%}
 .starline:before,.starline:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d5aa6c)}
@@ -181,7 +186,7 @@
 /* Короткий экран в альбомной ориентации */
 @media(max-height:460px){
  .names{grid-template-columns:1fr 1fr;gap:.45em 0;font-size:calc(5.3 * var(--u))}
- .names div:nth-child(3){border-left:0}
+ .names a:nth-child(3){border-left:0}
 
  .chapterLink .tocLabel strong{font-size:calc(4.6 * var(--u))}
  .chapterLink .tocLabel span{font-size:calc(4.1 * var(--u))}
