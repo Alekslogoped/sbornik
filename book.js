@@ -132,10 +132,10 @@ function exercise(e,s){
 
 // Состав сборника. Нумерация вычисляется после загрузки шрифтов.
 const chapters=[
- {by:'Ирина Веснина',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
- {by:'Наталья Сабаева',title:'Умные приключения кролика Чика',subtitle:'Чик и пропавшие волшебные звуки',cover:'chik/cover-full.webp',hue:'#486632'},
- {by:'Ирина Тишко',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
- {by:'Александра Мирнова',title:'Как ёжик ёлку украшал',cover:'art/morning.webp',hue:'#9e3627'}
+ {portrait:1,by:'Ирина Веснина',title:'Ёжик Тимка и пропавший день недели',cover:'tim/cover.webp',hue:'#235779'},
+ {portrait:3,by:'Наталья Сабаева',title:'Умные приключения кролика Чика',subtitle:'Чик и пропавшие волшебные звуки',cover:'chik/cover-full.webp',hue:'#486632'},
+ {portrait:2,by:'Ирина Тишко',title:'Секрет зимнего леса',subtitle:'Знакомство детей дошкольного возраста с зимующими птицами',cover:'les/cover.webp',hue:'#3d5186'},
+ {portrait:4,by:'Александра Мирнова',title:'Как ёжик ёлку украшал',cover:'art/morning.webp',hue:'#9e3627'}
 ];
 const books=[
  sources.tim.map((s,i)=>({name:s.title,p:s.paragraphs,img:s.img.replace('images/','tim/'),qs:sources.qs[i]})),
@@ -209,15 +209,17 @@ function artPanel(el,c){
 }
 function people(e){
  flourish(e);heading(e,'Авторы книги');
- picture(e,'art/authors.webp',chapters.map(c=>c.by).join(', '),'group');
+ // Порядок на общей иллюстрации отличается от порядка сказок.
+ const groupOrder=[...chapters].sort((a,b)=>a.portrait-b.portrait);
  const names=node('div','names',e);
- for(const ch of chapters){
+ for(const ch of groupOrder){
   const n=node('div','',names);
   const [a,b]=ch.by.split(' ');
   node('span','',n).textContent=a;
   node('strong','',n).textContent=b;
  }
  node('div','starline',e).textContent='✦';
+ picture(e,'art/authors-fir.webp',groupOrder.map(ch=>ch.by).join(', '),'group');
 }
 function contents(e){
  flourish(e);heading(e,'Оглавление');
@@ -234,11 +236,22 @@ function contents(e){
 }
 function sectionTitle(e,c){
  const ch=chapters[c];
- flourish(e);
  flag(e,['Сказка первая','Сказка вторая','Сказка третья','Сказка четвёртая'][c]);
- picture(e,'art/author'+(c+1)+'.webp',ch.by,'avatar');
+ const garland=node('div','firHeader',e);
+ garland.setAttribute('aria-hidden','true');
+ for(const side of ['leftStar','rightStar']){
+  const pendant=node('i','pendant '+side,garland);
+  node('i','giltStar',pendant);
+ }
+ const ball=node('div','bauble',e);
+ const cap=node('div','giltCap',ball);
+ cap.setAttribute('aria-hidden','true');
+ picture(ball,'art/author'+ch.portrait+'.webp',ch.by,'avatar');
  node('div','by',e).textContent=ch.by;
- heading(e,ch.title);
+ const lettering=node('h2','heading',e);
+ node('span','sr',lettering).textContent=ch.title;
+ const art=node('span','titleInk',lettering);
+ art.setAttribute('aria-hidden','true');
  if(ch.subtitle)node('div','subtitle',e).textContent=ch.subtitle;
  button(e,'read','Читать сказку  →',()=>move(1));
 }
@@ -690,7 +703,7 @@ window.addEventListener('keydown',ev=>{
 });
 const fonts=document.fonts;
 const typeset=fonts?Promise.all(['400 20px Nunito','700 16px Nunito','700 24px Lora','italic 20px Lora'].map(f=>fonts.load(f,'Ёжик'))).catch(()=>{}).then(()=>fonts.ready):Promise.resolve();
-const startImages=['art/front.webp','art/authors.webp','art/morning.webp'];
+const startImages=['art/front.webp','art/authors-fir.webp','art/morning.webp'];
 const cached=startImages.map(src=>{const image=new Image();image.src=src;return image});
 Promise.all([typeset,...cached.map(img=>img.decode?img.decode():Promise.resolve())]).then(()=>{
  ready=true;layout();$('loading').remove();
